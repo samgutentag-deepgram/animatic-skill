@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Render an animatic: one still per beat, narrated by TTS, joined into a 1080p30 mp4.
+"""Render an animatic: one still per beat, narrated by TTS, joined into a 1080p30 mp4 (16:9, or 9:16 with --vertical).
 
     python3 make_animatic.py                                   # is there a key? nothing else
     python3 make_animatic.py animatic/beats.json --estimate    # cost, runtime, balance. no render
     python3 make_animatic.py animatic/beats.json               # render
     python3 make_animatic.py animatic/beats.json --voice flux-cole-en --speed 1.2
+    python3 make_animatic.py animatic/short1/beats.json --vertical          # 1080x1920, for Shorts and Reels
 
 The beats file format is in BEATS.md. Needs ffmpeg on PATH, Pillow, and DEEPGRAM_API_KEY
 in the environment or a .env in the folder you run it from. For another TTS provider, replace tts(): text in, mp3 out.
@@ -12,8 +13,9 @@ in the environment or a .env in the folder you run it from. For another TTS prov
 import argparse, json, os, pathlib, subprocess, sys, tempfile, textwrap, urllib.error, urllib.request
 from PIL import Image, ImageDraw, ImageFont
 
-W, H, FPS = 1920, 1080, 30
+W, H, FPS = 1920, 1080, 30                    # --vertical swaps to 1080x1920
 BAND = 200                                    # caption band under a still
+VERTICAL_BAND = 520                           # taller band: the narrow frame wraps captions onto more lines
 BREATH = 0.3                                  # air after every line, so cuts aren't clipped
 PRICE = 0.045                                 # USD per 1k characters, Flux TTS pay-as-you-go, 2026-09-30
 CONSOLE = 'https://console.deepgram.com'
@@ -127,10 +129,12 @@ def frame(beat, n, total, still, path):
         pic = Image.open(still).convert('RGB')
         pic.thumbnail((W, H - BAND))
         img.paste(pic, ((W - pic.width) // 2, (H - BAND - pic.height) // 2))
-        f, size, lines = fit(d, say, W - 160, BAND - 30, [40, 34, 28, 24])
+        f, size, lines = fit(d, say, W - 160, BAND - 30, [52, 44, 38, 32] if H > W else [40, 34, 28, 24])
         y = H - BAND + 15
     else:
-        d.text((80, 64), f'{n}/{total}  ·  SHOW: {beat["show"]}', font=font(38), fill='#e0b341')
+        head = textwrap.wrap(f'{n}/{total}  ·  SHOW: {beat["show"]}', width=max(20, (W - 160) // 20))[:3]
+        for k, line in enumerate(head):
+            d.text((80, 64 + k * 48), line, font=font(38), fill='#e0b341')
         f, size, lines = fit(d, say, W - 160, H - 220, [64, 56, 48, 40, 34])
         y = 150 + (H - 220 - len(lines) * int(size * 1.3)) // 2
     for line in lines:
@@ -153,7 +157,11 @@ def main():
     ap.add_argument('--out', type=pathlib.Path)
     ap.add_argument('--estimate', action='store_true', help='print cost, runtime and balance, render nothing')
     ap.add_argument('--price', type=float, default=PRICE, help=f'USD per 1k characters (default {PRICE})')
+    ap.add_argument('--vertical', action='store_true', help='9:16 at 1080x1920, for Shorts, Reels and TikTok')
     args = ap.parse_args()
+    if args.vertical:
+        global W, H, BAND
+        W, H, BAND = 1080, 1920, VERTICAL_BAND
     key = api_key()
     if not args.beats:
         print('key found. ready to render.' if key else NO_KEY)

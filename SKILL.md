@@ -33,5 +33,6 @@ The narration uses Deepgram TTS. Run `RENDER` with no arguments before anything 
 ## Rules
 
 1. **Throwaway.** It lives in `animatic/`, and the mp4 never gets committed. Its job is to be watched once and change the script.
+1. **Shorts are vertical.** Render any Short, Reel or TikTok with `--vertical` (1080x1920). Long videos stay 16:9.
 2. **Pacing problems are script problems.** If a beat drags, cut words or split the beat. `--speed` (0.5 to 1.5) makes the voice faster, not the script better.
 3. **One beat per shot change.** A beat whose `show` lists two things is two beats, or the still stops matching the words.

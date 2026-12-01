@@ -65,6 +65,7 @@ python3 $S/make_animatic.py                                          # check you
 python3 $S/make_animatic.py animatic/beats.json --estimate           # cost, runtime, balance. no TTS calls
 python3 $S/make_animatic.py animatic/beats.json                      # render
 python3 $S/make_animatic.py animatic/beats.json --speed 1.3          # faster voice, 0.5 to 1.5
+python3 $S/make_animatic.py animatic/short1/beats.json --vertical    # 9:16 at 1080x1920, for Shorts and Reels
 python3 $S/make_animatic.py animatic/beats.json --voice flux-haley-en
 python3 $S/make_animatic.py animatic/beats.json --estimate --price 0.0405
 python3 $S/code_still.py app.py animatic/03.png --lines 12-20        # code as a still, lines lit
